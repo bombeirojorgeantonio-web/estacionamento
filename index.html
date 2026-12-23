@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>ParkControl</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">P</div>
+        <div><strong>PARKCONTROL</strong><small>GESTÃO DE ESTACIONAMENTO</small></div>
+      </div>
+      <nav class="nav">
+        <button class="nav-link active" data-page="operacao"><span>▦</span> Operação</button>
+        <button class="nav-link" data-page="patio"><span>▤</span> Pátio <b id="navCount">0</b></button>
+        <button class="nav-link" data-page="caixa"><span>◫</span> Caixa</button>
+        <button class="nav-link" data-page="historico"><span>◷</span> Histórico</button>
+        <button class="nav-link" data-page="config"><span>⚙</span> Configurações</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="status-dot"></div><span>Modo local · Offline</span>
+        <small>ParkControl v1.0</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu">☰</button>
+        <div><div class="eyebrow" id="dateLabel">PAINEL DE OPERAÇÃO</div><h1 id="pageTitle">Operação</h1></div>
+        <div class="top-actions">
+          <div class="cash-chip"><span class="muted">Caixa em dinheiro</span><strong id="cashTop">R$ 0,00</strong></div>
+          <button class="icon-button" id="backupNow" title="Fazer backup agora">↓</button>
+        </div>
+      </header>
+
+      <section class="page active" id="page-operacao">
+        <div class="summary-strip">
+          <div><span>Veículos no pátio</span><strong id="sumVehicles">0</strong></div>
+          <div><span>Carros</span><strong id="sumCars">0</strong></div>
+          <div><span>Motos</span><strong id="sumMotos">0</strong></div>
+          <div><span>Receita de hoje</span><strong id="sumToday">R$ 0,00</strong></div>
+        </div>
+        <div class="operation-layout">
+          <section class="panel operation-panel">
+            <div class="tabs">
+              <button class="tab active" data-tab="entrada">＋ Entrada</button>
+              <button class="tab" data-tab="saida">－ Saída</button>
+            </div>
+            <div class="tab-content active" id="tab-entrada">
+              <div class="section-heading"><div><h2>Registrar entrada</h2><p>Informe a placa para iniciar a permanência.</p></div><span class="step-tag">ENTRADA</span></div>
+              <form id="entryForm">
+                <label for="entryPlate">Placa do veículo</label>
+                <input id="entryPlate" class="plate-input" maxlength="8" placeholder="ABC1D23" autocomplete="off" required>
+                <div class="type-choice">
+                  <label class="choice selected"><input type="radio" name="entryType" value="Carro" checked><span>🚗</span> Carro</label>
+                  <label class="choice"><input type="radio" name="entryType" value="Moto"><span>🏍</span> Moto</label>
+                </div>
+                <button class="primary-button" type="submit">Confirmar entrada <span>→</span></button>
+              </form>
+              <div class="helper-note">O horário de entrada é registrado automaticamente. Placas já estacionadas não podem ser repetidas.</div>
+            </div>
+            <div class="tab-content" id="tab-saida">
+              <div class="section-heading"><div><h2>Registrar saída</h2><p>Localize o veículo pela placa.</p></div><span class="step-tag">SAÍDA</span></div>
+              <label for="exitSearch">Buscar placa</label>
+              <input id="exitSearch" class="plate-input" placeholder="Digite a placa..." autocomplete="off">
+              <div id="exitMatches" class="match-list"></div>
+              <div id="exitDetails" class="exit-details hidden">
+                <div class="vehicle-line"><div><span class="muted">VEÍCULO</span><h3 id="exitVehiclePlate">ABC1D23</h3><span id="exitVehicleMeta" class="muted"></span></div><div class="amount"><span class="muted">Valor a pagar</span><strong id="exitAmount">R$ 0,00</strong></div></div>
+                <div class="detail-grid"><div><span>Entrada</span><strong id="exitEntryTime">—</strong></div><div><span>Tempo</span><strong id="exitDuration">—</strong></div></div>
+                <div class="form-grid">
+                  <div><label for="paymentMethod">Forma de pagamento</label><select id="paymentMethod"><option>Dinheiro</option><option>Pix</option><option>Débito</option><option>Crédito</option><option>Outro</option></select></div>
+                  <div id="cashReceivedWrap"><label for="cashReceived">Valor recebido</label><input id="cashReceived" type="number" min="0" step="0.01" placeholder="0,00"></div>
+                </div>
+                <div class="change-box" id="changeBox"><div><span>Troco</span><strong id="changeAmount">R$ 0,00</strong></div><button type="button" class="small-button" id="suggestChange">Sugerir troco</button><p id="changeSuggestion" class="muted"></p></div>
+                <button class="primary-button" id="completeExit">Confirmar saída <span>→</span></button>
+              </div>
+              <div class="helper-note">A tarifa é calculada conforme os períodos configurados, arredondando para o período iniciado.</div>
+            </div>
+          </section>
+          <section class="panel yard-panel">
+            <div class="section-heading"><div><h2>Veículos estacionados</h2><p>Visão rápida do movimento atual.</p></div><button class="text-button" data-goto="patio">Ver pátio →</button></div>
+            <div class="capacity-line"><span id="capacityText">Capacidade não configurada</span><div class="capacity-track"><i id="capacityBar"></i></div></div>
+            <div id="recentVehicles" class="vehicle-list compact-list"><div class="empty-state">Nenhum veículo no pátio.</div></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="page" id="page-patio">
+        <div class="page-toolbar"><div><h2>Veículos no pátio</h2><p>Lista atualizada de veículos estacionados.</p></div><input id="yardSearch" class="search-input" placeholder="Pesquisar placa..."></div>
+        <div class="summary-strip slim"><div><span>Total</span><strong id="yardTotal">0</strong></div><div><span>Carros</span><strong id="yardCars">0</strong></div><div><span>Motos</span><strong id="yardMotos">0</strong></div><div><span>Vagas livres</span><strong id="freeSpots">—</strong></div></div>
+        <div id="yardVehicles" class="vehicle-grid"></div>
+      </section>
+
+      <section class="page" id="page-caixa">
+        <div class="page-toolbar"><div><h2>Controle de caixa</h2><p>Acompanhe entradas, despesas e fechamento.</p></div><span class="status-pill" id="shiftStatus">Caixa fechado</span></div>
+        <div class="finance-grid">
+          <div class="metric-card"><span>Dinheiro esperado</span><strong id="cashBalance">R$ 0,00</strong></div>
+          <div class="metric-card"><span>Pix recebido hoje</span><strong id="pixToday">R$ 0,00</strong></div>
+          <div class="metric-card"><span>Outros pagamentos hoje</span><strong id="otherToday">R$ 0,00</strong></div>
+          <div class="metric-card"><span>Receita total hoje</span><strong id="revenueToday">R$ 0,00</strong></div>
+        </div>
+        <div class="two-columns">
+          <section class="panel">
+            <div class="section-heading"><div><h3>Movimentação</h3><p>Operações de caixa do turno.</p></div></div>
+            <div class="button-row"><button class="primary-button" id="openCash">Abrir caixa</button><button class="secondary-button" id="expenseBtn">Registrar despesa</button><button class="secondary-button" id="withdrawBtn">Registrar retirada</button></div>
+            <div class="divider"></div>
+            <div class="form-grid"><div><label for="countedCash">Dinheiro contado no fechamento</label><input id="countedCash" type="number" min="0" step="0.01" placeholder="0,00"></div><div class="align-end"><button class="secondary-button full" id="closeCash">Fechar caixa e gerar relatório</button></div></div>
+            <div id="cashReport" class="report-box hidden"></div>
+          </section>
+          <section class="panel">
+            <div class="section-heading"><div><h3>Estoque de troco</h3><p>Quantidade de notas e moedas disponível.</p></div></div>
+            <div id="denominationList" class="denomination-list"></div>
+            <button class="secondary-button full" id="saveDenominations">Salvar estoque de troco</button>
+            <p class="helper-note">O estoque de troco é separado do saldo total do caixa e serve para sugerir combinações de notas e moedas.</p>
+          </section>
+        </div>
+        <section class="panel history-panel"><div class="section-heading"><div><h3>Últimas movimentações</h3><p>Entradas e saídas financeiras recentes.</p></div></div><div id="cashMovements"></div></section>
+      </section>
+
+      <section class="page" id="page-historico">
+        <div class="page-toolbar"><div><h2>Histórico</h2><p>Consulte veículos e pagamentos registrados.</p></div></div>
+        <div class="filter-row">
+          <input id="historyPlate" class="search-input" placeholder="Filtrar por placa">
+          <input id="historyDate" type="date" class="search-input">
+          <select id="historyPayment" class="search-input"><option value="">Todos os pagamentos</option><option>Dinheiro</option><option>Pix</option><option>Débito</option><option>Crédito</option><option>Outro</option></select>
+        </div>
+        <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>Placa</th><th>Tipo</th><th>Entrada</th><th>Saída</th><th>Duração</th><th>Pagamento</th><th>Valor</th></tr></thead><tbody id="historyRows"></tbody></table></div></div>
+      </section>
+
+      <section class="page" id="page-config">
+        <div class="page-toolbar"><div><h2>Configurações</h2><p>Personalize o funcionamento do estacionamento.</p></div></div>
+        <div class="settings-grid">
+          <section class="panel">
+            <div class="section-heading"><div><h3>Tarifas</h3><p>Preço por período iniciado e diária.</p></div></div>
+            <div class="form-grid">
+              <div><label for="periodMinutes">Duração de cada período (minutos)</label><input id="periodMinutes" type="number" min="1" value="60"></div>
+              <div><label for="capacityInput">Capacidade máxima de veículos</label><input id="capacityInput" type="number" min="0" placeholder="0 = sem limite"></div>
+              <div><label for="carPrice">Preço por período · Carro (R$)</label><input id="carPrice" type="number" min="0" step="0.01" placeholder="Ex.: 10,00"></div>
+              <div><label for="motoPrice">Preço por período · Moto (R$)</label><input id="motoPrice" type="number" min="0" step="0.01" placeholder="Ex.: 7,00"></div>
+              <div><label for="carDaily">Diária · Carro (R$)</label><input id="carDaily" type="number" min="0" step="0.01" placeholder="Opcional"></div>
+              <div><label for="motoDaily">Diária · Moto (R$)</label><input id="motoDaily" type="number" min="0" step="0.01" placeholder="Opcional"></div>
+            </div>
+            <button class="primary-button" id="saveSettings">Salvar configurações</button>
+          </section>
+          <section class="panel">
+            <div class="section-heading"><div><h3>Backup e dados</h3><p>Proteja seus registros e restaure quando necessário.</p></div></div>
+            <div class="backup-actions"><button class="secondary-button full" id="exportBackup">↓ Baixar backup agora</button><label class="secondary-button full file-label">↑ Restaurar backup<input type="file" id="importBackup" accept="application/json"></label></div>
+            <div class="backup-info"><span class="status-dot"></span><div><strong>Backup automático local ativo</strong><p>O navegador mantém cópias internas periódicas. Isso não é armazenamento em nuvem; mantenha também arquivos exportados em outro local.</p></div></div>
+            <button class="danger-button full" id="clearData">Apagar todos os dados</button>
+          </section>
+          <section class="panel">
+            <div class="section-heading"><div><h3>Preferências</h3><p>Pequenos ajustes da operação.</p></div></div>
+            <label class="toggle-row"><span><strong>Sons de confirmação e erro</strong><small>Alertas discretos durante a operação.</small></span><input type="checkbox" id="soundEnabled" checked></label>
+            <label class="toggle-row"><span><strong>Atalhos de teclado</strong><small>Alt + 1 Entrada · Alt + 2 Saída · Alt + 3 Pátio</small></span><input type="checkbox" id="shortcutsEnabled" checked></label>
+            <p class="helper-note">As confirmações estão ativadas para todas as operações, conforme sua escolha.</p>
+          </section>
+        </div>
+      </section>
+      <footer class="footer">ParkControl · Seus dados permanecem neste navegador.</footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="modal-backdrop hidden" id="modalBackdrop"><div class="modal"><div class="modal-icon" id="modalIcon">?</div><h3 id="modalTitle">Confirmar operação</h3><p id="modalText"></p><div class="modal-actions"><button class="secondary-button" id="modalCancel">Cancelar</button><button class="primary-button" id="modalConfirm">Confirmar</button></div></div></div>
+  <script src="app.js"></script>
+</body>
+</html>
